@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Activities - English Learning Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .topic-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .topic-card.selected {
+            border: 3px solid #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover:not(.disabled) {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .option-card.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option-card.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .option-card.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .feedback-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+        }
+        
+        .streak-fire {
+            animation: flicker 1.5s infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-arrow-left text-purple-600 mr-3"></i>
+                        <i class="fas fa-graduation-cap text-3xl text-purple-600 mr-3"></i>
+                        <h1 class="text-2xl font-bold text-gray-800">Grammar Activities</h1>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Current Streak</p>
+                        <div class="flex items-center">
+                            <i class="fas fa-fire text-orange-500 streak-fire mr-2"></i>
+                            <span class="text-xl font-bold text-gray-800" id="streakCount">0</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Total Score</p>
+                        <p class="text-xl font-bold text-purple-600" id="totalScore">0</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Topic Selection Screen -->
+        <div id="topicSelection" class="max-w-6xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Choose Your Grammar Topic</h2>
+                <p class="text-gray-600">Select a topic to start your grammar exercises</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="tenses">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-clock text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Verb Tenses</h3>
+                    <p class="text-gray-600 mb-4">Practice using past, present, and future tenses correctly</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Easy</span>
+                    </div>
+                </div>
+                
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="articles">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-font text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Articles (a, an, the)</h3>
+                    <p class="text-gray-600 mb-4">Master the use of articles in different contexts</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Easy</span>
+                    </div>
+                </div>
+                
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="prepositions">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-map-marker-alt text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Prepositions</h3>
+                    <p class="text-gray-600 mb-4">Learn to use prepositions of time, place, and direction</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Medium</span>
+                    </div>
+                </div>
+                
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="conditionals">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-code-branch text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Conditionals</h3>
+                    <p class="text-gray-600 mb-4">Practice zero, first, second, and third conditionals</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Medium</span>
+                    </div>
+                </div>
+                
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="passive-voice">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-exchange-alt text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Passive Voice</h3>
+                    <p class="text-gray-600 mb-4">Understand and use passive voice correctly</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Medium</span>
+                    </div>
+                </div>
+                
+                <div class="topic-card bg-white rounded-lg p-6 shadow-lg" data-topic="reported-speech">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-quote-right text-5xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Reported Speech</h3>
+                    <p class="text-gray-600 mb-4">Transform direct speech into reported speech</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">10 questions</span>
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">Hard</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button id="startExercise" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-full hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Start Exercise
+                </button>
+            </div>
+        </div>
+
+        <!-- Exercise Screen -->
+        <div id="exerciseScreen" class="hidden max-w-4xl mx-auto">
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-lg p-4 shadow-lg mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-600">Progress</span>
+                    <span class="text-sm font-semibold text-purple-600"><span id="currentQuestion">1</span> / <span id="totalQuestions">10</span></span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progressBar" class="bg-gradient-to-r from-purple-600 to-purple-800 h-3 rounded-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Score and Controls -->
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-green-100 rounded-lg px-4 py-2">
+                        <i class="fas fa-check text-green-600 mr-2"></i>
+                        <span class="font-semibold text-green-800">Correct: <span id="correctCount">0</span></span>
+                    </div>
+                    <div class="bg-red-100 rounded-lg px-4 py-2">
+                        <i class="fas fa-times text-red-600 mr-2"></i>
+                        <span class="font-semibold text-red-800">Wrong: <span id="wrongCount">0</span></span>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="restartBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fas fa-redo mr-2"></i>Restart
+                    </button>
+                    <button id="exitBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fas fa-times mr-2"></i>Exit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-lg p-8 shadow-lg mb-6">
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2">Question <span id="questionNumber">1</span></h3>
+                    <p id="questionText" class="text-lg">Loading question...</p>
+                </div>
+                
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Options will be dynamically added here -->
+                </div>
+            </div>
+
+            <!-- Feedback Card -->
+            <div id="feedbackCard" class="hidden feedback-card bg-white rounded-lg p-6 shadow-lg mb-6">
+                <div class="flex items-start">
+                    <div id="feedbackIcon" class="mr-4 text-2xl"></div>
+                    <div>
+                        <h4 id="feedbackTitle" class="text-lg font-semibold mb-2"></h4>
+                        <p id="feedbackText" class="text-gray-600"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between">
+                <button id="prevBtn" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-chevron-left mr-2"></i>Previous
+                </button>
+                
+                <button id="nextBtn" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition">
+                    Next<i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden max-w-2xl mx-auto text-center">
+            <div class="bg-white rounded-lg p-8 shadow-lg">
+                <div class="mb-6">
+                    <svg class="progress-ring mx-auto" width="120" height="120">
+                        <circle class="progress-ring-circle" stroke="#e5e7eb" stroke-width="8" fill="transparent" r="45" cx="60" cy="60"></circle>
+                        <circle id="scoreCircle" class="progress-ring-circle" stroke="url(#gradient)" stroke-width="8" fill="transparent" r="45" cx="60" cy="60"></circle>
+                        <defs>
+                            <linearGradient id="gradient">
+                                <stop offset="0%" stop-color="#667eea"/>
+                                <stop offset="100%" stop-color="#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="mt-4">
+                        <p class="text-4xl font-bold text-purple-600" id="finalScore">0%</p>
+                        <p class="text-gray-600">Your Score</p>
+                    </div>
+                </div>
+                
+                <h2 class="text-2xl font-bold mb-4">Exercise Complete!</h2>
+                <p class="text-gray-600 mb-6">Great job! You've completed the grammar exercise.</p>
+                
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-2xl font-bold text-green-600" id="finalCorrect">0</p>
+                        <p class="text-sm text-gray-600">Correct</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-2xl font-bold text-red-600" id="finalWrong">0</p>
+                        <p class="text-sm text-gray-600">Wrong</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-2xl font-bold text-purple-600" id="finalStreak">0</p>
+                        <p class="text-sm text-gray-600">Streak</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center space-x-4">
+                    <button id="retryBtn" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-full hover:bg-purple-700 transition">
+                        Try Again
+                    </button>
+                    <button id="newTopicBtn" class="bg-gray-200 text-gray-700 font-bold py-3 px-8 rounded-full hover:bg-gray-300 transition">
+                        New Topic
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Grammar Exercise Data
+        const grammarData = {
+            'tenses': [
+                {
+                    question: "Choose the correct verb form: Yesterday, I _____ to the store.",
+                    options: ["go", "went", "going", "goes"],
+                    correct: 1,
+                    feedback: "The correct answer is 'went'. When talking about a completed action in the past, we use the simple past tense."
+                },
+                {
+                    question: "Fill in the blank: She _____ English for three years now.",
+                    options: ["studies", "is studying", "has been studying", "studied"],
+                    correct: 2,
+                    feedback: "The correct answer is 'has been studying'. When an action started in the past and continues to the present, we use the present perfect continuous tense."
+                },
+                {
+                    question: "Select the correct form: By the time we arrive, they _____ dinner.",
+                    options: ["will finish", "will have finished", "finish", "finished"],
+                    correct: 1,
+                    feedback: "The correct answer is 'will have finished'. When talking about an action that will be completed before another future action, we use the future perfect tense."
+                },
+                {
+                    question: "Choose the correct form: I _____ my homework when the phone rang.",
+                    options: ["do", "was doing", "am doing", "did"],
+                    correct: 1,
+                    feedback: "The correct answer is 'was doing'. When describing an action in progress that was interrupted by another action in the past, we use the past continuous tense."
+                },
+                {
+                    question: "Fill in the blank: They _____ the new project next month.",
+                    options: ["start", "will start", "are starting", "have started"],
+                    correct: 1,
+                    feedback: "The correct answer is 'will start'. When talking about a future action that is planned or certain, we use the simple future tense."
+                },
+                {
+                    question: "Select the correct form: He _____ here since 2010.",
+                    options: ["works", "is working", "has been working", "worked"],
+                    correct: 2,
+                    feedback: "The correct answer is 'has been working'. When an action started in the past and continues to the present, we use the present perfect continuous tense."
+                },
+                {
+                    question: "Choose the correct form: We _____ the movie before we went to bed.",
+                    options: ["watch", "watched", "had watched", "were watching"],
+                    correct: 2,
+                    feedback: "The correct answer is 'had watched'. When talking about an action that happened before another action in the past, we use the past perfect tense."
+                },
+                {
+                    question: "Fill in the blank: Look at those clouds! It _____ rain.",
+                    options: ["will", "is going to", "shall", "is"],
+                    correct: 1,
+                    feedback: "The correct answer is 'is going to'. When making a prediction based on present evidence, we use 'be going to'."
+                },
+                {
+                    question: "Select the correct form: I _____ my keys. I can't find them anywhere.",
+                    options: ["lost", "have lost", "had lost", "lose"],
+                    correct: 1,
+                    feedback: "The correct answer is 'have lost'. When talking about a past action with present results, we use the present perfect tense."
+                },
+                {
+                    question: "Choose the correct form: This time next week, I _____ on a beach.",
+                    options: ["will be relaxing", "relax", "am relaxing", "relaxed"],
+                    correct: 0,
+                    feedback: "The correct answer is 'will be relaxing'. When talking about an action in progress at a specific time in the future, we use the future continuous tense."
+                }
+            ],
+            'articles': [
+                {
+                    question: "Choose the correct article: I saw _____ eagle flying in the sky.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 1,
+                    feedback: "The correct answer is 'an'. We use 'an' before words that begin with a vowel sound."
+                },
+                {
+                    question: "Fill in the blank: She is _____ best student in the class.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 2,
+                    feedback: "The correct answer is 'the'. We use 'the' with superlatives because it refers to one specific person or thing."
+                },
+                {
+                    question: "Select the correct article: I need to buy _____ new car.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 0,
+                    feedback: "The correct answer is 'a'. We use 'a' before words that begin with a consonant sound when mentioning something for the first time."
+                },
+                {
+                    question: "Choose the correct article: _____ rich should help _____ poor.",
+                    options: ["A, a", "An, an", "The, the", "No article, no article"],
+                    correct: 2,
+                    feedback: "The correct answer is 'The, the'. We use 'the' with adjectives used as nouns to refer to a group of people."
+                },
+                {
+                    question: "Fill in the blank: He plays _____ guitar very well.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 2,
+                    feedback: "The correct answer is 'the'. We use 'the' with musical instruments when talking about playing them."
+                },
+                {
+                    question: "Select the correct article: I have _____ cat and _____ dog.",
+                    options: ["a, a", "an, a", "a, an", "an, an"],
+                    correct: 0,
+                    feedback: "The correct answer is 'a, a'. We use 'a' before words that begin with a consonant sound."
+                },
+                {
+                    question: "Choose the correct article: We had _____ lovely dinner at _____ new restaurant.",
+                    options: ["a, a", "an, a", "a, an", "an, an"],
+                    correct: 0,
+                    feedback: "The correct answer is 'a, a'. Both 'lovely' and 'new' begin with consonant sounds, so we use 'a' before each."
+                },
+                {
+                    question: "Fill in the blank: _____ sun rises in _____ east.",
+                    options: ["A, a", "An, an", "The, the", "No article, no article"],
+                    correct: 2,
+                    feedback: "The correct answer is 'The, the'. We use 'the' with unique objects like the sun and with geographical directions."
+                },
+                {
+                    question: "Select the correct article: She wants to be _____ engineer.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 0,
+                    feedback: "The correct answer is 'an'. We use 'an' before words that begin with a vowel sound, and 'engineer' begins with an 'e' sound."
+                },
+                {
+                    question: "Choose the correct article: I usually go to _____ bed at 10 PM.",
+                    options: ["a", "an", "the", "no article"],
+                    correct: 3,
+                    feedback: "The correct answer is 'no article'. We don't use an article with certain expressions like 'go to bed', 'go to school', etc."
+                }
+            ],
+            'prepositions': [
+                {
+                    question: "Choose the correct preposition: The book is _____ the table.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 0,
+                    feedback: "The correct answer is 'on'. We use 'on' to indicate that something is positioned on a surface."
+                },
+                {
+                    question: "Fill in the blank: She has been waiting _____ two hours.",
+                    options: ["for", "since", "during", "while"],
+                    correct: 0,
+                    feedback: "The correct answer is 'for'. We use 'for' to indicate a period of time."
+                },
+                {
+                    question: "Select the correct preposition: I'll meet you _____ the cinema.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 2,
+                    feedback: "The correct answer is 'at'. We use 'at' for specific locations or points."
+                },
+                {
+                    question: "Choose the correct preposition: He is good _____ mathematics.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 2,
+                    feedback: "The correct answer is 'at'. We use 'at' with adjectives like 'good', 'bad', 'excellent' to indicate skill or ability."
+                },
+                {
+                    question: "Fill in the blank: The train arrives _____ 5 PM.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 2,
+                    feedback: "The correct answer is 'at'. We use 'at' with specific times."
+                },
+                {
+                    question: "Select the correct preposition: I'm interested _____ learning new languages.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 1,
+                    feedback: "The correct answer is 'in'. We use 'interested in' to talk about what we find interesting."
+                },
+                {
+                    question: "Choose the correct preposition: She has been living here _____ 2010.",
+                    options: ["for", "since", "during", "while"],
+                    correct: 1,
+                    feedback: "The correct answer is 'since'. We use 'since' to indicate a starting point in time."
+                },
+                {
+                    question: "Fill in the blank: The cat jumped _____ the wall.",
+                    options: ["over", "under", "through", "across"],
+                    correct: 0,
+                    feedback: "The correct answer is 'over'. We use 'over' to indicate movement above something and to the other side."
+                },
+                {
+                    question: "Select the correct preposition: I'll be back _____ a few minutes.",
+                    options: ["on", "in", "at", "by"],
+                    correct: 1,
+                    feedback: "The correct answer is 'in'. We use 'in' to indicate a period of time in the future."
+                },
+                {
+                    question: "Choose the correct preposition: He walked _____ the room and sat down.",
+                    options: ["into", "onto", "at", "by"],
+                    correct: 0,
+                    feedback: "The correct answer is 'into'. We use 'into' to indicate movement from outside to inside a space."
+                }
+            ],
+            'conditionals': [
+                {
+                    question: "Choose the correct form: If I _____ you, I would apologize.",
+                    options: ["am", "was", "were", "will be"],
+                    correct: 2,
+                    feedback: "The correct answer is 'were'. This is a second conditional sentence, which uses 'if + past simple, would + base form'. We use 'were' for all subjects in the second conditional."
+                },
+                {
+                    question: "Fill in the blank: If it rains tomorrow, we _____ at home.",
+                    options: ["stay", "will stay", "would stay", "stayed"],
+                    correct: 1,
+                    feedback: "The correct answer is 'will stay'. This is a first conditional sentence, which uses 'if + present simple, will + base form' to talk about real future possibilities."
+                },
+                {
+                    question: "Select the correct form: If I had studied harder, I _____ the exam.",
+                    options: ["pass", "will pass", "would pass", "would have passed"],
+                    correct: 3,
+                    feedback: "The correct answer is 'would have passed'. This is a third conditional sentence, which uses 'if + past perfect, would have + past participle' to talk about unreal past situations."
+                },
+                {
+                    question: "Choose the correct form: If you heat water to 100 degrees Celsius, it _____.",
+                    options: ["boils", "will boil", "would boil", "boiled"],
+                    correct: 0,
+                    feedback: "The correct answer is 'boils'. This is a zero conditional sentence, which uses 'if + present simple, present simple' to talk about general truths or scientific facts."
+                },
+                {
+                    question: "Fill in the blank: If I _____ more time, I would learn to play the guitar.",
+                    options: ["have", "had", "will have", "would have"],
+                    correct: 1,
+                    feedback: "The correct answer is 'had'. This is a second conditional sentence, which uses 'if + past simple, would + base form' to talk about hypothetical or unreal situations."
+                },
+                {
+                    question: "Select the correct form: If she had known the truth, she _____ so upset.",
+                    options: ["won't be", "wouldn't be", "wouldn't have been", "hadn't been"],
+                    correct: 2,
+                    feedback: "The correct answer is 'wouldn't have been'. This is a third conditional sentence, which uses 'if + past perfect, would have + past participle' to talk about unreal past situations."
+                },
+                {
+                    question: "Choose the correct form: If you _____ me, I'll help you with your homework.",
+                    options: ["ask", "will ask", "would ask", "asked"],
+                    correct: 0,
+                    feedback: "The correct answer is 'ask'. This is a first conditional sentence, which uses 'if + present simple, will + base form' to talk about real future possibilities."
+                },
+                {
+                    question: "Fill in the blank: If I _____ the lottery, I would travel the world.",
+                    options: ["win", "will win", "won", "would win"],
+                    correct: 2,
+                    feedback: "The correct answer is 'won'. This is a second conditional sentence, which uses 'if + past simple, would + base form' to talk about hypothetical or unreal situations."
+                },
+                {
+                    question: "Select the correct form: If you mix blue and yellow, you _____ green.",
+                    options: ["get", "will get", "would get", "got"],
+                    correct: 0,
+                    feedback: "The correct answer is 'get'. This is a zero conditional sentence, which uses 'if + present simple, present simple' to talk about general truths or scientific facts."
+                },
+                {
+                    question: "Choose the correct form: If they had left earlier, they _____ the train.",
+                    options: ["won't miss", "wouldn't miss", "wouldn't have missed", "hadn't missed"],
+                    correct: 2,
+                    feedback: "The correct answer is 'wouldn't have missed'. This is a third conditional sentence, which uses 'if + past perfect, would have + past participle' to talk about unreal past situations."
+                }
+            ],
+            'passive-voice': [
+                {
+                    question: "Choose the correct passive form: The letter _____ yesterday.",
+                    options: ["was sent", "sent", "is sent", "has been sent"],
+                    correct: 0,
+                    feedback: "The correct answer is 'was sent'. To form the passive voice in the past simple, we use 'was/were + past participle'."
+                },
+                {
+                    question: "Fill in the blank: A new hospital _____ in our town next year.",
+                    options: ["will build", "will be built", "is building", "is being built"],
+                    correct: 1,
+                    feedback: "The correct answer is 'will be built'. To form the passive voice in the future simple, we use 'will be + past participle'."
+                },
+                {
+                    question: "Select the correct passive form: The cake _____ by my mother.",
+                    options: ["makes", "is making", "is made", "has made"],
+                    correct: 2,
+                    feedback: "The correct answer is 'is made'. To form the passive voice in the present simple, we use 'am/is/are + past participle'."
+                },
+                {
+                    question: "Choose the correct passive form: The project _____ yet.",
+                    options: ["didn't finish", "wasn't finished", "hasn't been finished", "won't be finished"],
+                    correct: 2,
+                    feedback: "The correct answer is 'hasn't been finished'. To form the passive voice in the present perfect, we use 'has/have + been + past participle'."
+                },
+                {
+                    question: "Fill in the blank: The car _____ when we arrived.",
+                    options: ["was repairing", "was being repaired", "is repaired", "is being repaired"],
+                    correct: 1,
+                    feedback: "The correct answer is 'was being repaired'. To form the passive voice in the past continuous, we use 'was/were + being + past participle'."
+                },
+                {
+                    question: "Select the correct passive form: The house _____ last week.",
+                    options: ["sold", "was sold", "is sold", "has been sold"],
+                    correct: 1,
+                    feedback: "The correct answer is 'was sold'. To form the passive voice in the past simple, we use 'was/were + past participle'."
+                },
+                {
+                    question: "Choose the correct passive form: This book _____ in many countries.",
+                    options: ["reads", "is read", "is reading", "has read"],
+                    correct: 1,
+                    feedback: "The correct answer is 'is read'. To form the passive voice in the present simple, we use 'am/is/are + past participle'."
+                },
+                {
+                    question: "Fill in the blank: The email _____ right now.",
+                    options: ["is writing", "is being written", "was written", "has been written"],
+                    correct: 1,
+                    feedback: "The correct answer is 'is being written'. To form the passive voice in the present continuous, we use 'am/is/are + being + past participle'."
+                },
+                {
+                    question: "Select the correct passive form: The problem _____ by the team tomorrow.",
+                    options: ["will solve", "will be solved", "is solving", "is being solved"],
+                    correct: 1,
+                    feedback: "The correct answer is 'will be solved'. To form the passive voice in the future simple, we use 'will be + past participle'."
+                },
+                {
+                    question: "Choose the correct passive form: The bridge _____ in 1990.",
+                    options: ["built", "was built", "is built", "has been built"],
+                    correct: 1,
+                    feedback: "The correct answer is 'was built'. To form the passive voice in the past simple, we use 'was/were + past participle'."
+                }
+            ],
+            'reported-speech': [
+                {
+                    question: "Choose the correct reported speech: She said, 'I am tired.' → She said that _____ tired.",
+                    options: ["she is", "she was", "I am", "I was"],
+                    correct: 1,
+                    feedback: "The correct answer is 'she was'. When reporting speech in the past, we usually change the pronoun and shift the tense back. 'I am' becomes 'she was'."
+                },
+                {
+                    question: "Fill in the blank: He said, 'I will call you tomorrow.' → He said that he _____ call me the next day.",
+                    options: ["will", "would", "can", "could"],
+                    correct: 1,
+                    feedback: "The correct answer is 'would'. When reporting speech in the past, we change 'will' to 'would'."
+                },
+                {
+                    question: "Select the correct reported speech: They asked, 'Where do you live?' → They asked where _____.",
+                    options: ["I lived", "I live", "I was living", "I had lived"],
+                    correct: 1,
+                    feedback: "The correct answer is 'I live'. When reporting a question about a permanent situation or general truth, we sometimes keep the present tense."
+                },
+                {
+                    question: "Choose the correct reported speech: She said, 'I have finished my homework.' → She said that she _____ her homework.",
+                    options: ["has finished", "had finished", "finished", "finishes"],
+                    correct: 1,
+                    feedback: "The correct answer is 'had finished'. When reporting speech in the past, we change the present perfect 'have finished' to past perfect 'had finished'."
+                },
+                {
+                    question: "Fill in the blank: He said, 'I can swim.' → He said that he _____ swim.",
+                    options: ["can", "could", "will be able to", "would be able to"],
+                    correct: 1,
+                    feedback: "The correct answer is 'could'. When reporting speech in the past, we change 'can' to 'could'."
+                },
+                {
+                    question: "Select the correct reported speech: She asked, 'Did you see the movie?' → She asked if I _____ the movie.",
+                    options: ["saw", "had seen", "see", "have seen"],
+                    correct: 1,
+                    feedback: "The correct answer is 'had seen'. When reporting a past tense question in reported speech, we usually change it to past perfect."
+                },
+                {
+                    question: "Choose the correct reported speech: He said, 'I went to the cinema yesterday.' → He said that he _____ to the cinema the day before.",
+                    options: ["goes", "went", "had gone", "has gone"],
+                    correct: 2,
+                    feedback: "The correct answer is 'had gone'. When reporting speech in the past, we change the past simple 'went' to past perfect 'had gone'."
+                },
+                {
+                    question: "Fill in the blank: She said, 'I must leave now.' → She said that she _____ leave then.",
+                    options: ["must", "had to", "will have to", "would have to"],
+                    correct: 1,
+                    feedback: "The correct answer is 'had to'. When reporting speech in the past, we usually change 'must' to 'had to'."
+                },
+                {
+                    question: "Select the correct reported speech: They said, 'We are studying for the exam.' → They said that they _____ for the exam.",
+                    options: ["are studying", "were studying", "had been studying", "studied"],
+                    correct: 1,
+                    feedback: "The correct answer is 'were studying'. When reporting speech in the past, we change the present continuous 'are studying' to past continuous 'were studying'."
+                },
+                {
+                    question: "Choose the correct reported speech: He asked, 'What are you doing?' → He asked what I _____.",
+                    options: ["am doing", "was doing", "had been doing", "have been doing"],
+                    correct: 1,
+                    feedback: "The correct answer is 'was doing'. When reporting a question in the past, we change the present continuous 'are doing' to past continuous 'was doing'."
+                }
+            ]
+        };
+
+        // Game State
+        let currentTopic = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let streak = 0;
+        let totalScore = 0;
+        let selectedOption = null;
+        let answered = false;
+
+        // DOM Elements
+        const topicSelection = document.getElementById('topicSelection');
+        const exerciseScreen = document.getElementById('exerciseScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackCard = document.getElementById('feedbackCard');
+
+        // Topic Selection
+        document.querySelectorAll('.topic-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                currentTopic = this.dataset.topic;
+                document.getElementById('startExercise').disabled = false;
+            });
+        });
+
+        document.getElementById('startExercise').addEventListener('click', startExercise);
+
+        function startExercise() {
+            if (!currentTopic) return;
+            
+            currentQuestions = [...grammarData[currentTopic]];
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            answered = false;
+            selectedOption = null;
+            
+            topicSelection.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            exerciseScreen.classList.remove('hidden');
+            
+            displayQuestion();
+            updateProgress();
+            updateScore();
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            feedbackCard.classList.add('hidden');
+            
+            // Add new options
+            question.options.forEach((option, index) => {
+                const optionCard = document.createElement('div');
+                optionCard.className = 'option-card bg-gray-50 border-2 border-gray-200 rounded-lg p-4 flex items-center';
+                optionCard.innerHTML = `
+                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-3 flex items-center justify-center">
+                        <div class="w-3 h-3 rounded-full bg-purple-600 hidden"></div>
+                    </div>
+                    <span>${option}</span>
+                `;
+                
+                optionCard.addEventListener('click', () => selectOption(index, optionCard));
+                optionsContainer.appendChild(optionCard);
+            });
+            
+            // Reset state
+            answered = false;
+            selectedOption = null;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === currentQuestions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        function selectOption(index, element) {
+            if (answered) return;
+            
+            // Clear previous selection
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('border-purple-600');
+                card.querySelector('.bg-purple-600').classList.add('hidden');
+            });
+            
+            // Select new option
+            element.classList.add('border-purple-600');
+            element.querySelector('.bg-purple-600').classList.remove('hidden');
+            selectedOption = index;
+        }
+
+        function checkAnswer() {
+            if (selectedOption === null || answered) return;
+            
+            const question = currentQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Mark all options
+            document.querySelectorAll('.option-card').forEach((card, index) => {
+                card.classList.add('disabled');
+                
+                if (index === question.correct) {
+                    card.classList.add('correct');
+                } else if (index === selectedOption && !isCorrect) {
+                    card.classList.add('incorrect');
+                }
+            });
+            
+            // Update score
+            if (isCorrect) {
+                correctCount++;
+                streak++;
+            } else {
+                wrongCount++;
+                streak = 0;
+            }
+            
+            updateScore();
+            updateStreak();
+            
+            // Show feedback
+            showFeedback(isCorrect, question.feedback);
+            
+            answered = true;
+        }
+
+        function showFeedback(isCorrect, text) {
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+            
+            if (isCorrect) {
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-lg font-semibold mb-2 text-green-600';
+            } else {
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-lg font-semibold mb-2 text-red-600';
+            }
+            
+            feedbackText.textContent = text;
+            feedbackCard.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = currentQuestions.length;
+        }
+
+        function updateScore() {
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+        }
+
+        function updateStreak() {
+            document.getElementById('streakCount').textContent = streak;
+            if (streak > totalScore) {
+                totalScore = streak;
+                document.getElementById('totalScore').textContent = totalScore;
+            }
+        }
+
+        // Navigation
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateProgress();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (!answered) {
+                checkAnswer();
+                return;
+            }
+            
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        });
+
+        // Restart
+        document.getElementById('restartBtn').addEventListener('click', startExercise);
+
+        // Exit
+        document.getElementById('exitBtn').addEventListener('click', () => {
+            exerciseScreen.classList.add('hidden');
+            topicSelection.classList.remove('hidden');
+            document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('startExercise').disabled = true;
+            currentTopic = null;
+        });
+
+        // Results
+        function showResults() {
+            exerciseScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const percentage = Math.round((correctCount / currentQuestions.length) * 100);
+            document.getElementById('finalScore').textContent = `${percentage}%`;
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalWrong').textContent = wrongCount;
+            document.getElementById('finalStreak').textContent = streak;
+            
+            // Animate score circle
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 2 * Math.PI * 45;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        // Retry
+        document.getElementById('retryBtn').addEventListener('click', startExercise);
+
+        // New Topic
+        document.getElementById('newTopicBtn').addEventListener('click', () => {
+            resultsScreen.classList.add('hidden');
+            topicSelection.classList.remove('hidden');
+            document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('startExercise').disabled = true;
+            currentTopic = null;
+        });
+
+        // Load saved streak and score
+        window.addEventListener('load', () => {
+            const savedStreak = localStorage.getItem('grammarStreak');
+            const savedScore = localStorage.getItem('grammarTotalScore');
+            
+            if (savedStreak) {
+                streak = parseInt(savedStreak);
+                document.getElementById('streakCount').textContent = streak;
+            }
+            
+            if (savedScore) {
+                totalScore = parseInt(savedScore);
+                document.getElementById('totalScore').textContent = totalScore;
+            }
+        });
+
+        // Save streak and score
+        window.addEventListener('beforeunload', () => {
+            localStorage.setItem('grammarStreak', streak);
+            localStorage.setItem('grammarTotalScore', totalScore);
+        });
+    </script>
+</body>
+</html>
