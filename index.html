@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Hub - Teacher's Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .activity-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .activity-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Notification Toast -->
+    <div id="notification" class="notification">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+            <span id="notificationText">Success!</span>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <i class="fas fa-graduation-cap text-3xl text-purple-600 mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-800">English Learning Hub</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#home" class="text-gray-700 hover:text-purple-600 transition">Home</a>
+                    <a href="#activities" class="text-gray-700 hover:text-purple-600 transition">Activities</a>
+                    <a href="#resources" class="text-gray-700 hover:text-purple-600 transition">Resources</a>
+                    <a href="#schedule" class="text-gray-700 hover:text-purple-600 transition">Schedule</a>
+                    <a href="#contact" class="text-gray-700 hover:text-purple-600 transition">Contact</a>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4">
+                <a href="#home" class="block py-2 text-gray-700 hover:text-purple-600 transition">Home</a>
+                <a href="#activities" class="block py-2 text-gray-700 hover:text-purple-600 transition">Activities</a>
+                <a href="#resources" class="block py-2 text-gray-700 hover:text-purple-600 transition">Resources</a>
+                <a href="#schedule" class="block py-2 text-gray-700 hover:text-purple-600 transition">Schedule</a>
+                <a href="#contact" class="block py-2 text-gray-700 hover:text-purple-600 transition">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="gradient-bg text-white py-20">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6">Welcome to Your English Learning Journey</h2>
+                    <p class="text-xl mb-8">Interactive activities, personalized feedback, and a supportive community to help you master English.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button class="bg-white text-purple-600 font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition">Get Started</button>
+                        <button class="border-2 border-white text-white font-bold py-3 px-8 rounded-full hover:bg-white hover:text-purple-600 transition">Learn More</button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://picsum.photos/seed/englishteacher/500/400.jpg" alt="English Learning" class="rounded-lg shadow-xl">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teacher Introduction -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center gap-10">
+                <div class="md:w-1/3">
+                    <img src="https://picsum.photos/seed/teacherprofile/300/300.jpg" alt="Teacher Profile" class="rounded-full mx-auto shadow-lg">
+                </div>
+                <div class="md:w-2/3">
+                    <h3 class="text-3xl font-bold text-gray-800 mb-4">Meet Your Teacher</h3>
+                    <p class="text-gray-600 mb-4">Hello! I'm [Teacher's Name], a passionate English language educator with over [X] years of experience helping students achieve their language goals. My teaching philosophy focuses on creating an engaging, supportive environment where you can develop confidence and fluency.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600">500+</div>
+                            <div class="text-gray-600">Students Taught</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600">15+</div>
+                            <div class="text-gray-600">Years Experience</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600">8</div>
+                            <div class="text-gray-600">Languages Spoken</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600">98%</div>
+                            <div class="text-gray-600">Success Rate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Activities Section -->
+    <section id="activities" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Learning Activities</h2>
+            
+            <!-- Activity Tabs -->
+            <div class="flex flex-wrap justify-center mb-8">
+                <button class="tab-btn px-6 py-3 m-2 bg-purple-600 text-white rounded-full" data-tab="vocabulary">Vocabulary</button>
+                <button class="tab-btn px-6 py-3 m-2 bg-gray-300 text-gray-700 rounded-full hover:bg-purple-600 hover:text-white transition" data-tab="grammar">Grammar</button>
+                <button class="tab-btn px-6 py-3 m-2 bg-gray-300 text-gray-700 rounded-full hover:bg-purple-600 hover:text-white transition" data-tab="listening">Listening</button>
+                <button class="tab-btn px-6 py-3 m-2 bg-gray-300 text-gray-700 rounded-full hover:bg-purple-600 hover:text-white transition" data-tab="speaking">Speaking</button>
+                <button class="tab-btn px-6 py-3 m-2 bg-gray-300 text-gray-700 rounded-full hover:bg-purple-600 hover:text-white transition" data-tab="reading">Reading</button>
+                <button class="tab-btn px-6 py-3 m-2 bg-gray-300 text-gray-700 rounded-full hover:bg-purple-600 hover:text-white transition" data-tab="writing">Writing</button>
+            </div>
+            
+            <!-- Tab Contents -->
+            <div id="vocabulary" class="tab-content active">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/vocab1/400/200.jpg" alt="Vocabulary Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Word of the Day</h3>
+                            <p class="text-gray-600 mb-4">Expand your vocabulary with a new word every day, complete with examples and usage tips.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/vocab2/400/200.jpg" alt="Vocabulary Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Flashcard Challenge</h3>
+                            <p class="text-gray-600 mb-4">Test your knowledge with interactive flashcards on various topics and difficulty levels.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/vocab3/400/200.jpg" alt="Vocabulary Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Word Games</h3>
+                            <p class="text-gray-600 mb-4">Learn while having fun with crossword puzzles, word searches, and vocabulary games.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="grammar" class="tab-content">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/grammar1/400/200.jpg" alt="Grammar Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Grammar Exercises</h3>
+                            <p class="text-gray-600 mb-4">Practice specific grammar points with targeted exercises and instant feedback.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/grammar2/400/200.jpg" alt="Grammar Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Sentence Correction</h3>
+                            <p class="text-gray-600 mb-4">Improve your grammar by identifying and correcting errors in sample sentences.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/grammar3/400/200.jpg" alt="Grammar Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Grammar Quiz</h3>
+                            <p class="text-gray-600 mb-4">Test your overall grammar knowledge with comprehensive quizzes on various topics.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="listening" class="tab-content">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/listening1/400/200.jpg" alt="Listening Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Audio Stories</h3>
+                            <p class="text-gray-600 mb-4">Listen to engaging stories at different difficulty levels and test your comprehension.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/listening2/400/200.jpg" alt="Listening Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Podcast Discussions</h3>
+                            <p class="text-gray-600 mb-4">Listen to podcast excerpts and practice understanding different accents and topics.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/listening3/400/200.jpg" alt="Listening Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Dictation Practice</h3>
+                            <p class="text-gray-600 mb-4">Improve your listening and writing skills with dictation exercises at various speeds.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="speaking" class="tab-content">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/speaking1/400/200.jpg" alt="Speaking Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Pronunciation Practice</h3>
+                            <p class="text-gray-600 mb-4">Perfect your pronunciation with guided exercises and instant feedback on your speech.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/speaking2/400/200.jpg" alt="Speaking Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Conversation Scenarios</h3>
+                            <p class="text-gray-600 mb-4">Practice real-life conversations with interactive scenarios and role-playing exercises.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/speaking3/400/200.jpg" alt="Speaking Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Speech Recording</h3>
+                            <p class="text-gray-600 mb-4">Record yourself speaking on various topics and receive personalized feedback.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="reading" class="tab-content">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/reading1/400/200.jpg" alt="Reading Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Reading Comprehension</h3>
+                            <p class="text-gray-600 mb-4">Read articles and stories at your level and answer questions to test understanding.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/reading2/400/200.jpg" alt="Reading Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Speed Reading</h3>
+                            <p class="text-gray-600 mb-4">Improve your reading speed and comprehension with timed exercises and progress tracking.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/reading3/400/200.jpg" alt="Reading Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Book Club</h3>
+                            <p class="text-gray-600 mb-4">Join our virtual book club to read and discuss English literature with fellow learners.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="writing" class="tab-content">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/writing1/400/200.jpg" alt="Writing Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Writing Prompts</h3>
+                            <p class="text-gray-600 mb-4">Practice your writing skills with daily prompts on various topics and genres.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/writing2/400/200.jpg" alt="Writing Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Essay Structure</h3>
+                            <p class="text-gray-600 mb-4">Learn to organize your thoughts and write well-structured essays with guided exercises.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <img src="https://picsum.photos/seed/writing3/400/200.jpg" alt="Writing Activity" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">Peer Review</h3>
+                            <p class="text-gray-600 mb-4">Share your writing and receive constructive feedback from fellow students and the teacher.</p>
+                            <button class="text-purple-600 font-semibold hover:text-purple-800 transition">Start Activity →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Student Progress Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Track Your Progress</h2>
+            <div class="max-w-4xl mx-auto bg-gray-50 rounded-lg p-8 shadow-lg">
+                <div class="mb-8">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-700 font-semibold">Overall Progress</span>
+                        <span class="text-purple-600 font-semibold">65%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="overallProgress" style="width: 65%"></div>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Skills Breakdown</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-700">Vocabulary</span>
+                                    <span class="text-gray-700">75%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-700">Grammar</span>
+                                    <span class="text-gray-700">60%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-700">Listening</span>
+                                    <span class="text-gray-700">70%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 70%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Recent Achievements</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center bg-white p-3 rounded-lg shadow">
+                                <i class="fas fa-trophy text-yellow-500 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="font-semibold">Vocabulary Master</p>
+                                    <p class="text-sm text-gray-600">Completed 100 words</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center bg-white p-3 rounded-lg shadow">
+                                <i class="fas fa-medal text-blue-500 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="font-semibold">Grammar Expert</p>
+                                    <p class="text-sm text-gray-600">5-day streak</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section -->
+    <section id="resources" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Learning Resources</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg p-6 text-center card-hover">
+                    <i class="fas fa-book text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">E-Books</h3>
+                    <p class="text-gray-600 mb-4">Access a curated collection of English learning e-books</p>
+                    <a href="#" class="text-purple-600 font-semibold hover:text-purple-800 transition">Browse →</a>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center card-hover">
+                    <i class="fas fa-video text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Video Lessons</h3>
+                    <p class="text-gray-600 mb-4">Watch video tutorials on various English topics</p>
+                    <a href="#" class="text-purple-600 font-semibold hover:text-purple-800 transition">Watch →</a>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center card-hover">
+                    <i class="fas fa-headphones text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Podcasts</h3>
+                    <p class="text-gray-600 mb-4">Listen to podcasts for improving listening skills</p>
+                    <a href="#" class="text-purple-600 font-semibold hover:text-purple-800 transition">Listen →</a>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center card-hover">
+                    <i class="fas fa-file-alt text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Worksheets</h3>
+                    <p class="text-gray-600 mb-4">Download printable worksheets for offline practice</p>
+                    <a href="#" class="text-purple-600 font-semibold hover:text-purple-800 transition">Download →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section id="schedule" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Class Schedule</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-gray-50 rounded-lg p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold">This Week's Classes</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">Week View</button>
+                            <button class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition">Month View</button>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                            <div>
+                                <h4 class="font-semibold">Grammar Workshop</h4>
+                                <p class="text-gray-600">Monday, 10:00 AM - 11:30 AM</p>
+                            </div>
+                            <button class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition">Join Class</button>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                            <div>
+                                <h4 class="font-semibold">Conversation Practice</h4>
+                                <p class="text-gray-600">Wednesday, 2:00 PM - 3:30 PM</p>
+                            </div>
+                            <button class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition">Join Class</button>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                            <div>
+                                <h4 class="font-semibold">Reading Club</h4>
+                                <p class="text-gray-600">Friday, 4:00 PM - 5:30 PM</p>
+                            </div>
+                            <button class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition">Join Class</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Student Testimonials</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://picsum.photos/seed/student1/100/100.jpg" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Maria Rodriguez</h4>
+                            <div class="text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"The interactive activities have helped me improve my English significantly. The teacher's feedback is always constructive and encouraging."</p>
+                </div>
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://picsum.photos/seed/student2/100/100.jpg" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Ahmed Hassan</h4>
+                            <div class="text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"I love the variety of learning materials available. The progress tracking keeps me motivated to continue improving my skills."</p>
+                </div>
+                <div class="bg-white rounded-lg p-6 shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://picsum.photos/seed/student3/100/100.jpg" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Yuki Tanaka</h4>
+                            <div class="text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">"The speaking practice sessions have boosted my confidence. I can now communicate more effectively in English both professionally and socially."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Get in Touch</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Contact Information</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-envelope text-purple-600 text-xl mr-4"></i>
+                                <p>teacher@englishlearninghub.com</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-phone text-purple-600 text-xl mr-4"></i>
+                                <p>+1 (555) 123-4567</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt text-purple-600 text-xl mr-4"></i>
+                                <p>123 Learning Street, Education City, EC 12345</p>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-xl font-semibold mb-4">Follow Us</h3>
+                            <div class="flex space-x-4">
+                                <a href="#" class="text-purple-600 text-2xl hover:text-purple-800 transition"><i class="fab fa-facebook"></i></a>
+                                <a href="#" class="text-purple-600 text-2xl hover:text-purple-800 transition"><i class="fab fa-twitter"></i></a>
+                                <a href="#" class="text-purple-600 text-2xl hover:text-purple-800 transition"><i class="fab fa-instagram"></i></a>
+                                <a href="#" class="text-purple-600 text-2xl hover:text-purple-800 transition"><i class="fab fa-linkedin"></i></a>
+                                <a href="#" class="text-purple-600 text-2xl hover:text-purple-800 transition"><i class="fab fa-youtube"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Send a Message</h3>
+                        <form id="contactForm" class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Name</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Email</label>
+                                <input type="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Message</label>
+                                <textarea rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-purple-600 text-white font-semibold py-3 rounded-lg hover:bg-purple-700 transition">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-graduation-cap text-2xl mr-2"></i>
+                        <h3 class="text-xl font-bold">English Learning Hub</h3>
+                    </div>
+                    <p class="text-purple-100">© 2023 English Learning Hub. All rights reserved.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-purple-200 transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-purple-200 transition">Terms of Service</a>
+                    <a href="#" class="hover:text-purple-200 transition">FAQ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Tab Functionality
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                // Reset all buttons and contents
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('bg-purple-600', 'text-white');
+                    btn.classList.add('bg-gray-300', 'text-gray-700');
+                });
+                
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Activate selected button and content
+                button.classList.remove('bg-gray-300', 'text-gray-700');
+                button.classList.add('bg-purple-600', 'text-white');
+                
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Contact Form Submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Your message has been sent successfully!');
+            this.reset();
+        });
+
+        // Notification Function
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Smooth Scrolling for Navigation Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                }
+            });
+        });
+
+        // Animate Progress Bars on Scroll
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const progressBars = entry.target.querySelectorAll('.progress');
+                    progressBars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        const progressSection = document.querySelector('#overallProgress');
+        if (progressSection) {
+            observer.observe(progressSection.closest('section'));
+        }
+    </script>
+</body>
+</html>
